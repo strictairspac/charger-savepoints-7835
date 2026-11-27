@@ -16,6 +16,8 @@ def get(db, run_id):
 
 def sign(db, run_id, data, actor):
     run = runs.get(db, run_id)
+    if run.get("archived"):
+        raise HTTPException(409, "该批次已归档，签核不可再变更")
     if run["status"] != JobState.DONE:
         raise HTTPException(409, "批次执行成功后才能签核")
     try:

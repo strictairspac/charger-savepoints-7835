@@ -12,4 +12,7 @@ export const api = {
   submitReview: (id, data) => request(`/runs/${id}/review`, {method: "POST", data}),
   export: id => request(`/runs/${id}/export`, {raw: true}),
   audit: () => request("/audit", {signal: AbortSignal.timeout(5000)}),
+  archiveBatches: () => request("/archive/batches"),
+  archiveBatch: id => request(`/archive/batches/${id}`),
+  sweep: data => request("/archive/batches", {method: "POST", data}),
 };

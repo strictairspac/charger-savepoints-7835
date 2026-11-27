@@ -18,3 +18,5 @@ class RunEntry(BaseModel):
     result: dict | None
     failure: str | None
     digest: str | None
+    archived: bool = False
+    archived_at: int | None = None

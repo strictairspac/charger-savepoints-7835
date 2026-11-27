@@ -54,6 +54,13 @@ docker compose up -d --build --wait
 
 角色枚举在 `backend/src/constants/roles.py`、`frontend/src/constants/roles.js`，用于服务端访问控制、账号初始化、前端导航与签署。批次状态在 `backend/src/constants/job_state.py`、`frontend/src/constants/states.js`，用于队列、状态 API、状态标记与轮询。登记、提交、完成和签署事件写入审计表。
 
+### 往年批次归档
+
+运维组可按截止日把往年批次移出值班库：截止日前已办结（`done`）且已签核的批次，复制为自包含档案（送检资料、验收结论、签核与校验和）后从 `runs` / `reviews` 删除；截止日之后、未办结或未签核的批次保留原状。档案缺项或与当期资料核对不上时，保留原批次不移出。共用资料（`cases`）只在所有引用它的批次都归档后才删除；新送验受理时会在事务内锁定资料并复制自身送检快照，因此归档与新送验并发时，已受理批次照样拿得到原资料。中断后按同一截止日再次归档会复用已写好的档案行，不新增副本。
+
+归档执行 `POST /archive/batches`（资料操作员，`{"cutoff": 秒级时间戳}`），批次与明细见 `GET /archive/batches`、`GET /archive/batches/{id}`。调度凭原验收编号查询 `GET /runs/{id}`、`GET /runs/{id}/review`、`GET /runs/{id}/export`，命中档案时自动回退到归档副本。前端在「送电核对单」页提供归档操作与结果。
+
+
 `COMPOSE_PROJECT_NAME` 设置栈名，`FRONTEND_PORT`、`BACKEND_PORT`、`DB_PORT` 设置端口。通过 `DB_PASSWORD`、`JWT_SECRET`、`DEMO_PASSWORD` 配置本地凭据。设置 `SEED_DEMO=false` 可关闭演示数据载入，此时数据库初始没有演示账号。数据库密码调整后，已有数据卷需在数据库内同步修改用户密码。
 
 ## 验收范围

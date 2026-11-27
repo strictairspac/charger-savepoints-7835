@@ -23,7 +23,11 @@ def service_one():
         task = db.execute(statement).mappings().first()
         if task is None:
             return False
-        payload = db.scalar(select(cases.c.payload).where(cases.c.id == task["case_id"]))
+        payload = task["payload"]
+        if payload is None:
+            # Batches accepted before intake snapshots existed fall back to the
+            # shared case, which is still present while any live batch refers to it.
+            payload = db.scalar(select(cases.c.payload).where(cases.c.id == task["case_id"]))
         try:
             result = scenario.run(payload, task["parameter"], db)
             output = {"status": JobState.DONE, "result": result, "digest": content_digest(result)}
